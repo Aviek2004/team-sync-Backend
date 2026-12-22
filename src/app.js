@@ -3,7 +3,7 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
 const authRoutes = require("./routes/authRoutes");
-const employeeRoutes = require("./routes/employeeRoutes");
+const employeeRoutes = require("./routes/employee.routes");
 
 const errorMiddleware = require("./middlewares/error.middleware");
 
