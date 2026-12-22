@@ -1,4 +1,4 @@
-const Employee = require("../models/employee.model");
+const Employee = require("../models/employee.Model");
 const ApiError = require("../utils/ApiError");
 let { generateAccessToken, generateRefreshToken } = require("../utils/token");
 let jwt = require("jsonwebtoken");
@@ -64,7 +64,7 @@ const accessTokenService = async (refreshToken) => {
 
   let employee = await Employee.findById(decode.empId);
 
-  if (!refreshToken === employee.refreshToken)
+  if (refreshToken !== employee.refreshToken)
     throw new ApiError(401, "invalid refresh token");
 
   let newAccessToken = generateAccessToken(employee._id);
