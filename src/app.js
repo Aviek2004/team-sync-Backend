@@ -19,5 +19,12 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+// 404 handler - always keep after routes
+app.use((req, res) => {
+    return res.status(404).json({
+        success: false,
+        message: `Route not found: ${req.method} ${req.originalUrl}`
+    });
+});
 
 module.exports = app;
