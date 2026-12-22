@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -16,5 +17,7 @@ app.get("/", (req, res) => {
         message: "TeamSync API is running"
     });
 });
+
+app.use("/api/auth", authRoutes);
 
 module.exports = app;
