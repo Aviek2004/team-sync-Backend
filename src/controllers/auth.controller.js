@@ -14,16 +14,14 @@ const registerController = asyncHandler(async (req, res) => {
 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    path:"/"
+    secure: false,
+    sameSite: "lax",
   });
 
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    path: "/"
+    secure: false,
+    sameSite: "lax",
   });
 
   res

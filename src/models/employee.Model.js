@@ -75,8 +75,6 @@ employeeSchema.methods.comparePassword = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
 
-const Employee =
-    mongoose.models.employees ||
-    mongoose.model("employees", employeeSchema);
+const Employee = mongoose.model("employees", employeeSchema);
 
 module.exports = Employee;

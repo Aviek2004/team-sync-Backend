@@ -1,4 +1,4 @@
-const Employee = require("../models/employee.Model");
+const Employee = require("../models/employee.model");
 const ApiError = require("../utils/ApiError");
 
 let allEmployeeService = async (query) => {
