@@ -1,9 +1,11 @@
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
+const path = require("path");
 
 const authRoutes = require("./routes/authRoutes");
 const employeeRoutes = require("./routes/employee.routes");
+const departmentRoutes = require("./routes/departments.routes");
 
 const errorMiddleware = require("./middlewares/error.middleware");
 
@@ -25,8 +27,17 @@ app.get("/", (req, res) => {
 });
 
 // API Routes
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/employee", employeeRoutes);
+app.use("/api/departments", departmentRoutes);
+
+// API Reference
+app.get("/api-reference", (req, res) => {
+  res.sendFile(
+    path.join(__dirname, "docs", "index.html")
+  );
+});
 
 // 404 handler
 app.use((req, res) => {

@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamSync API Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f6f9; --surface: #ffffff; --surface-2: #eef1f5; --line: #dde2ea;
+    --ink: #172033; --muted: #5b667a; --faint: #8a94a6;
+    --primary: #2347d6; --primary-soft: #e6ebfd;
+    --param: #9a5b00; --param-bg: #fff3dc;
+    --get: #0b8a5a; --get-soft: #ddf4ea;
+    --post: #2347d6; --post-soft: #e3e9fd;
+    --patch: #b86200; --patch-soft: #fdeed9;
+    --delete: #c42b2b; --delete-soft: #fbe3e3;
+    --code-bg: #121826; --code-line: #232c3f; --code-ink: #dbe2ef;
+    --t-key: #8fb8ff; --t-str: #9be3b4; --t-num: #ffb38a; --t-lit: #d3b4ff; --t-com: #6f7c93; --t-kw: #ff9ec8;
+    --shadow: 0 1px 2px rgba(23,32,51,.06);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0f131b; --surface: #161b25; --surface-2: #1c2230; --line: #2a3243;
+      --ink: #e6eaf2; --muted: #a0aabb; --faint: #737e91;
+      --primary: #8ea6ff; --primary-soft: #1f2843;
+      --param: #ffc56b; --param-bg: #3a2c12;
+      --get: #4fd29a; --get-soft: #12302a; --post: #8ea6ff; --post-soft: #1d2747;
+      --patch: #ffb25a; --patch-soft: #3a2a14; --delete: #ff8080; --delete-soft: #3d1c1f;
+      --code-bg: #0b0f17; --code-line: #1f2738; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f131b; --surface: #161b25; --surface-2: #1c2230; --line: #2a3243;
+    --ink: #e6eaf2; --muted: #a0aabb; --faint: #737e91;
+    --primary: #8ea6ff; --primary-soft: #1f2843;
+    --param: #ffc56b; --param-bg: #3a2c12;
+    --get: #4fd29a; --get-soft: #12302a; --post: #8ea6ff; --post-soft: #1d2747;
+    --patch: #ffb25a; --patch-soft: #3a2a14; --delete: #ff8080; --delete-soft: #3d1c1f;
+    --code-bg: #0b0f17; --code-line: #1f2738; --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 76px; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--primary); text-decoration: none; }
+  code, pre, .mono { font-family: var(--mono); }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* Top bar */
+  .topbar { position: sticky; top: 0; z-index: 30; height: 60px; display: flex; align-items: center; gap: 14px;
+    padding: 0 20px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--ink); white-space: nowrap; }
+  .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--primary); display: grid; place-items: center; }
+  .brand-mark svg { width: 14px; height: 14px; }
+  .brand small { font-weight: 500; color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .base-url { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface-2);
+    border-radius: 8px; padding: 4px 4px 4px 10px; font-size: 13px; max-width: 100%; }
+  .base-url span { color: var(--muted); }
+  .base-url code { font-size: 13px; font-weight: 500; }
+  .icon-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; height: 30px; min-width: 30px;
+    padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .icon-btn:hover { color: var(--ink); border-color: var(--faint); }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .menu-btn { display: none; }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav.sidebar { position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; padding: 20px 14px 40px;
+    border-right: 1px solid var(--line); }
+  .search { position: relative; margin-bottom: 14px; }
+  .search input { width: 100%; height: 36px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 8px; padding: 0 10px 0 32px; font: 14px var(--sans); }
+  .search input::placeholder { color: var(--faint); }
+  .search svg { position: absolute; left: 10px; top: 10px; width: 16px; height: 16px; color: var(--faint); }
+  .nav-group { margin-top: 14px; }
+  .nav-group-title { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600;
+    color: var(--ink); padding: 4px 8px; }
+  .count { font: 500 11.5px var(--mono); color: var(--muted); background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 999px; padding: 0 7px; }
+  .nav-link { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 6px; color: var(--muted); font-size: 13.5px; }
+  .nav-link:hover { background: var(--surface-2); color: var(--ink); }
+  .nav-link.active { background: var(--primary-soft); color: var(--ink); font-weight: 500; }
+  .m-mini { font: 600 10px var(--mono); width: 42px; flex: none; text-align: right; }
+  .m-mini.GET { color: var(--get); } .m-mini.POST { color: var(--post); } .m-mini.PATCH { color: var(--patch); } .m-mini.DELETE { color: var(--delete); }
+  .nav-empty { color: var(--faint); font-size: 13px; padding: 8px; display: none; }
+
+  main { padding: 40px 48px 120px; min-width: 0; }
+  .content { max-width: 860px; }
+
+  /* Intro */
+  .intro h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
+  .intro .lede { color: var(--muted); font-size: 16.5px; margin: 0 0 28px; max-width: 64ch; }
+  .index { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .index-row { display: grid; grid-template-columns: 1.1fr 60px 1.6fr; align-items: center; gap: 16px; padding: 12px 18px;
+    border-top: 1px solid var(--line); color: var(--ink); }
+  .index-row:first-child { border-top: 0; }
+  .index-row.head { background: var(--surface-2); font-size: 12.5px; color: var(--muted); font-weight: 500; padding: 8px 18px; }
+  a.index-row:hover { background: var(--surface-2); }
+  .index-row .name { font-weight: 600; }
+  .index-row .name small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .index-row .num { font: 600 18px var(--mono); }
+  .bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+  .bar i { display: block; height: 100%; }
+  .bar .GET { background: var(--get); } .bar .POST { background: var(--post); } .bar .PATCH { background: var(--patch); } .bar .DELETE { background: var(--delete); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); padding: 10px 18px; border-top: 1px solid var(--line); }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; background: var(--c); }
+  .index-row.total { background: var(--surface-2); font-weight: 600; }
+
+  .basics { margin-top: 28px; display: grid; gap: 14px; }
+  .basics h2 { font-size: 20px; margin: 18px 0 2px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 10px 18px; font-size: 14.5px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  .inline-code, td code, .note code, .res-note code { font: 13px var(--mono); background: var(--surface-2); border: 1px solid var(--line);
+    padding: 0 5px; border-radius: 4px; }
+  .callout { border-left: 3px solid var(--primary); background: var(--primary-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 14.5px; }
+
+  /* Modules */
+  section.module { margin-top: 64px; }
+  .module-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 8px; }
+  .module-head h2 { font-size: 26px; letter-spacing: -0.01em; margin: 0; }
+  .module-head p { margin: 0; color: var(--muted); }
+  .module-desc { color: var(--muted); margin: 0 0 6px; }
+
+  /* Endpoint */
+  .endpoint { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  .ep-head { padding: 18px 20px 14px; }
+  .ep-head h3 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .ep-head h3 a.anchor { color: var(--faint); font-weight: 400; opacity: 0; }
+  .ep-head h3:hover a.anchor { opacity: 1; }
+  .route { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--surface-2); }
+  .method { font: 600 12.5px var(--mono); padding: 9px 12px; display: flex; align-items: center; min-width: 74px; justify-content: center; }
+  .method.GET { background: var(--get-soft); color: var(--get); } .method.POST { background: var(--post-soft); color: var(--post); }
+  .method.PATCH { background: var(--patch-soft); color: var(--patch); } .method.DELETE { background: var(--delete-soft); color: var(--delete); }
+  .path { flex: 1; min-width: 0; font: 500 14.5px var(--mono); padding: 8px 12px; display: flex; align-items: center; overflow-x: auto; white-space: nowrap; }
+  .path .p { color: var(--param); background: var(--param-bg); border-radius: 4px; padding: 0 4px; margin: 0 1px; }
+  .route .copy-path { border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); padding: 0 12px; display: flex; align-items: center; }
+  .route .copy-path:hover { color: var(--ink); background: var(--surface); }
+  .route .copy-path svg { width: 15px; height: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .tag.public { color: var(--get); border-color: color-mix(in srgb, var(--get) 35%, transparent); }
+  .tag.admin { color: var(--delete); border-color: color-mix(in srgb, var(--delete) 35%, transparent); }
+  .tag.auth { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+  .tag svg { width: 12px; height: 12px; }
+  .note { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+
+  .ep-body { border-top: 1px solid var(--line); padding: 4px 20px 20px; }
+  .block-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; margin: 16px 0 8px; }
+  .block-title .res-note { font-weight: 400; color: var(--muted); }
+  .status { font: 600 12px var(--mono); color: var(--get); background: var(--get-soft); border-radius: 5px; padding: 1px 7px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  thead th { border-top: 0; background: var(--surface-2); color: var(--muted); font-weight: 500; font-size: 12.5px; }
+
+  .code { position: relative; background: var(--code-bg); border-radius: 9px; border: 1px solid var(--code-line); }
+  .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-ink); font-size: 12.8px; line-height: 1.65; }
+  .code .copy { position: absolute; top: 8px; right: 8px; border: 1px solid var(--code-line); background: #1b2333; color: #aab4c6;
+    border-radius: 6px; height: 28px; padding: 0 9px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; opacity: .85; }
+  .code .copy:hover { opacity: 1; color: #fff; }
+  .code .copy svg { width: 13px; height: 13px; }
+  .t-key { color: var(--t-key); } .t-str { color: var(--t-str); } .t-num { color: var(--t-num); }
+  .t-lit { color: var(--t-lit); } .t-com { color: var(--t-com); font-style: italic; } .t-kw { color: var(--t-kw); }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: var(--bg);
+    padding: 8px 14px; border-radius: 8px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  footer { margin-top: 72px; color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.sidebar { position: fixed; top: 60px; left: 0; width: 290px; z-index: 25; background: var(--bg);
+      transform: translateX(-100%); transition: transform .2s; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    body.nav-open nav.sidebar { transform: none; }
+    .menu-btn { display: inline-flex; }
+    main { padding: 28px 18px 100px; }
+    .base-url span { display: none; }
+  }
+  @media (max-width: 600px) {
+    .base-url { display: none; }
+    .intro h1 { font-size: 27px; }
+    .index-row { grid-template-columns: 1fr 44px; }
+    .index-row .bar, .index-row.head .h-bar { display: none; }
+    .kv { grid-template-columns: 1fr; gap: 2px; }
+    .kv dd { margin-bottom: 10px; }
+    .ep-head, .ep-body { padding-left: 14px; padding-right: 14px; }
+    .method { min-width: 62px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="#top">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 8h8M5 16h14M17 4v8"/></svg></span>
+    TeamSync <small>API reference</small>
+  </a>
+  <div class="spacer"></div>
+  <div class="base-url">
+    <span>Base URL</span><code id="baseUrlText"></code>
+    <button class="icon-btn" data-copy-base aria-label="Copy base URL">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+    </button>
+  </div>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div class="layout" id="top">
+  <nav class="sidebar" id="sidebar" aria-label="Endpoints">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search endpoints" aria-label="Search endpoints">
+    </div>
+    <a class="nav-link" href="#intro"><span class="m-mini"></span>Introduction</a>
+    <a class="nav-link" href="#basics"><span class="m-mini"></span>Getting started</a>
+    <div id="navGroups"></div>
+    <div class="nav-empty" id="navEmpty">No endpoint matches that search.</div>
+  </nav>
+
+  <main>
+    <div class="content">
+      <section class="intro" id="intro">
+        <h1>TeamSync API reference</h1>
+        <p class="lede" id="lede"></p>
+        <div class="index" id="index"></div>
+      </section>
+
+      <section class="basics" id="basics">
+        <h2>Getting started</h2>
+        <dl class="kv">
+          <dt>Base URL</dt><dd><code class="inline-code" id="baseUrlInline"></code></dd>
+          <dt>Format</dt><dd>JSON request and response bodies</dd>
+          <dt>Auth</dt><dd>httpOnly cookie, set by <a href="#login">Login</a>. You never read or store the token yourself.</dd>
+          <dt>Roles</dt><dd><code class="inline-code">admin</code> and <code class="inline-code">employee</code></dd>
+        </dl>
+        <div class="callout">
+          Send <code class="inline-code">credentials: "include"</code> with fetch or <code class="inline-code">withCredentials: true</code> with axios on every request. Without it the browser drops the cookie and you get <code class="inline-code">401</code>.
+        </div>
+        <div>
+          <div class="block-title">Success response shape</div>
+          <div class="code"><pre data-hl>{ "statusCode": 200, "success": true, "message": "...", "data": { ... } }</pre></div>
+          <div class="block-title">Error response shape</div>
+          <div class="code"><pre data-hl>{ "success": false, "message": "Access token not found" }</pre></div>
+        </div>
+      </section>
+
+      <div id="modules"></div>
+
+      <footer>TeamSync API reference</footer>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const BASE_URL = "https://api.team-sync.co.in";
+
+const MODULES = [
+  {
+    id: "auth", name: "Auth", desc: "Register, log in and refresh the session.",
+    endpoints: [
+      { id: "register", title: "Register", method: "POST", path: "/api/auth/register", access: "Public",
+        request: `fetch("https://api.team-sync.co.in/api/auth/register", {
+  method: "POST",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    name: "Aarav Sharma",
+    email: "aarav.sharma@example.com",
+    password: "secret123",
+    department: "developer"
+  })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 201,
+        response: `{
+  "statusCode": 201,
+  "success": true,
+  "message": "Employee registered successfully",
+  "data": {
+    "_id": "6650a1f2c3b4d5e6f7a8b9c0",
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@example.com",
+    "role": "employee",
+    "avatar": "",
+    "department": "developer",
+    "status": "active",
+    "createdAt": "2026-05-14T10:00:00.000Z",
+    "updatedAt": "2026-05-14T10:00:00.000Z"
+  }
+}` },
+      { id: "login", title: "Login", method: "POST", path: "/api/auth/login", access: "Public",
+        request: `fetch("https://api.team-sync.co.in/api/auth/login", {
+  method: "POST",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    email: "admin@example.com",
+    password: "<ADMIN_PASSWORD>"
+  })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200, resNote: "Sets <code>accessToken</code> and <code>refreshToken</code> cookies",
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Employee loggedIn",
+  "data": {
+    "_id": "6650a1f2c3b4d5e6f7a8b9c0",
+    "name": "Admin User",
+    "email": "admin@example.com",
+    "role": "admin",
+    "department": "management",
+    "status": "active"
+  }
+}` },
+      { id: "refresh", title: "Refresh access token", method: "GET", path: "/api/auth/get-accessToken", access: "Refresh cookie",
+        request: `fetch("https://api.team-sync.co.in/api/auth/get-accessToken", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200, resNote: "Sets a new <code>accessToken</code> cookie",
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "accessToken generated",
+  "data": null
+}` },
+      { id: "me", title: "Get logged-in user", method: "GET", path: "/api/auth/me", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/auth/me", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200, resNote: "The user is in <code>user</code>, not <code>data</code>",
+        response: `{
+  "message": "loggedIn user",
+  "user": {
+    "_id": "6650a1f2c3b4d5e6f7a8b9c0",
+    "name": "Admin User",
+    "email": "admin@example.com",
+    "role": "admin",
+    "avatar": "",
+    "department": "management",
+    "status": "active"
+  }
+}` },
+      { id: "logout", title: "Logout", method: "POST", path: "/api/auth/logout", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/auth/logout", {
+  method: "POST",
+  credentials: "include"
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200, resNote: "Clears the <code>accessToken</code> and <code>refreshToken</code> cookies",
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Employee loggedOut",
+  "data": null
+}` }
+    ]
+  },
+  {
+    id: "employees", name: "Employees", desc: "Employee accounts.",
+    endpoints: [
+      { id: "emp-all", title: "Get all employees", method: "GET", path: "/api/employee", access: "admin",
+        paramsTitle: "Query params (all optional)",
+        params: [
+          ["page", "1", "Default 1"],
+          ["limit", "10", "Default 20"],
+          ["search", "aarav", "Matches name"],
+          ["role", "employee", "<code>admin</code> | <code>employee</code>"],
+          ["department", "developer", "sales, marketing, hr, developer, administrative, common, security, management"],
+          ["status", "active", "<code>active</code> | <code>inactive</code>"]
+        ],
+        request: `fetch("https://api.team-sync.co.in/api/employee?page=1&limit=10&search=aarav", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Employees fetched successfully",
+  "data": {
+    "employees": [
+      {
+        "_id": "6650a1f2c3b4d5e6f7a8b9c1",
+        "name": "Aarav Sharma",
+        "email": "aarav.sharma@example.com",
+        "role": "employee",
+        "avatar": "",
+        "department": "developer",
+        "status": "active"
+      }
+    ],
+    "pagination": { "total": 42, "page": 1, "limit": 10, "totalPages": 5 }
+  }
+}` },
+      { id: "emp-one", title: "Get a single employee", method: "GET", path: "/api/employee/:empId", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/employee/6650a1f2c3b4d5e6f7a8b9c1", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Employee fetched successfully",
+  "data": {
+    "_id": "6650a1f2c3b4d5e6f7a8b9c1",
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@example.com",
+    "role": "employee",
+    "department": "developer",
+    "status": "active"
+  }
+}` },
+      { id: "emp-create", title: "Create employee", method: "POST", path: "/api/employee/create", access: "admin",
+        request: `fetch("https://api.team-sync.co.in/api/employee/create", {
+  method: "POST",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    name: "Priya Patel",              // required
+    email: "priya.patel@example.com", // required, unique
+    password: "secret123",            // required, min 6 chars
+    role: "employee",
+    department: "marketing",
+    status: "active"
+  })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 201,
+        response: `{
+  "statusCode": 201,
+  "success": true,
+  "message": "Employee created successfully",
+  "data": {
+    "_id": "6650a1f2c3b4d5e6f7a8b9c2",
+    "name": "Priya Patel",
+    "email": "priya.patel@example.com",
+    "role": "employee",
+    "department": "marketing",
+    "status": "active"
+  }
+}` },
+      { id: "emp-avatar", title: "Upload profile picture", method: "POST", path: "/api/employee/upload-profile", access: "Logged in",
+        extra: ["multipart/form-data"],
+        request: `const form = new FormData();
+form.append("avatar", fileInput.files[0]);
+
+fetch("https://api.team-sync.co.in/api/employee/upload-profile", {
+  method: "POST",
+  credentials: "include",
+  body: form
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "profile uploaded",
+  "data": { "avatar": "https://ik.imagekit.io/your_id/teamSync/avatar_abc123.png" }
+}` },
+      { id: "emp-update", title: "Update employee", method: "PATCH", path: "/api/employee/update/:empId", access: "admin",
+        reqNote: "Send only the fields to change. Don't send <code>password</code>.",
+        request: `fetch("https://api.team-sync.co.in/api/employee/update/6650a1f2c3b4d5e6f7a8b9c1", {
+  method: "PATCH",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ department: "sales", status: "inactive" })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "employee updated",
+  "data": {
+    "_id": "6650a1f2c3b4d5e6f7a8b9c1",
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@example.com",
+    "role": "employee",
+    "department": "sales",
+    "status": "inactive"
+  }
+}` },
+      { id: "emp-delete", title: "Delete employee", method: "DELETE", path: "/api/employee/delete/:empId", access: "admin",
+        request: `fetch("https://api.team-sync.co.in/api/employee/delete/6650a1f2c3b4d5e6f7a8b9c1", {
+  method: "DELETE",
+  credentials: "include"
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "employee deleted",
+  "data": null
+}` }
+    ]
+  },
+  {
+    id: "tasks", name: "Tasks", desc: "Users with the <code>employee</code> role only see tasks assigned to them.",
+    endpoints: [
+      { id: "task-create", title: "Create task", method: "POST", path: "/api/tasks/create", access: "admin",
+        request: `fetch("https://api.team-sync.co.in/api/tasks/create", {
+  method: "POST",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    title: "Prepare Q3 sales report",           // required
+    assignedTo: "6650a1f2c3b4d5e6f7a8b9c1",     // required, employee _id
+    description: "Compile regional numbers.",
+    priority: "high",                           // low | medium | high
+    status: "todo",                             // todo | in-progress | completed
+    dueDate: "2026-11-15"
+  })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 201,
+        response: `{
+  "statusCode": 201,
+  "success": true,
+  "message": "Task created successfully",
+  "data": {
+    "_id": "6651b2e3d4c5b6a7f8e9d0a1",
+    "title": "Prepare Q3 sales report",
+    "description": "Compile regional numbers.",
+    "priority": "high",
+    "status": "todo",
+    "assignedTo": "6650a1f2c3b4d5e6f7a8b9c1",
+    "createdBy": "6650a1f2c3b4d5e6f7a8b9c0",
+    "dueDate": "2026-11-15T00:00:00.000Z",
+    "createdAt": "2026-10-25T10:00:00.000Z",
+    "updatedAt": "2026-10-25T10:00:00.000Z"
+  }
+}` },
+      { id: "task-all", title: "Get all tasks", method: "GET", path: "/api/tasks", access: "Logged in",
+        paramsTitle: "Query params (all optional)",
+        params: [
+          ["page", "1", "Default 1"],
+          ["limit", "10", "Default 10"],
+          ["search", "report", "Matches title"],
+          ["status", "todo", "<code>todo</code> | <code>in-progress</code> | <code>completed</code>"],
+          ["priority", "high", "<code>low</code> | <code>medium</code> | <code>high</code>"],
+          ["assignedTo", "6650a1f2…b9c1", "Employee _id"]
+        ],
+        request: `fetch("https://api.team-sync.co.in/api/tasks?status=todo&priority=high", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Task fetched successfully",
+  "data": {
+    "tasks": [
+      {
+        "_id": "6651b2e3d4c5b6a7f8e9d0a1",
+        "title": "Prepare Q3 sales report",
+        "priority": "high",
+        "status": "todo",
+        "assignedTo": { "_id": "6650a1f2c3b4d5e6f7a8b9c1", "name": "Aarav Sharma", "email": "aarav.sharma@example.com", "role": "employee" },
+        "createdBy": { "_id": "6650a1f2c3b4d5e6f7a8b9c0", "name": "Admin User", "email": "admin@example.com" },
+        "dueDate": "2026-11-15T00:00:00.000Z"
+      }
+    ],
+    "pagination": { "total": 1, "page": 1, "limit": 10, "totalPages": 1 }
+  }
+}` },
+      { id: "task-kanban", title: "Kanban board", method: "GET", path: "/api/tasks/kanban", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/tasks/kanban", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Kanban tasks fetched",
+  "data": {
+    "todo": [
+      { "_id": "6651b2e3d4c5b6a7f8e9d0a2", "title": "Design onboarding email", "status": "todo",
+        "assignedTo": { "_id": "6650a1f2c3b4d5e6f7a8b9c2", "name": "Priya Patel", "email": "priya.patel@example.com" } }
+    ],
+    "inProgress": [],
+    "completed": []
+  }
+}` },
+      { id: "task-analytics", title: "Task analytics", method: "GET", path: "/api/tasks/analytics", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/tasks/analytics", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200, resNote: "Count arrays are empty when the count is 0",
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Task analytics fetched successfully",
+  "data": {
+    "totalTasks": [{ "count": 12 }],
+    "tasksByStatus": [{ "_id": "todo", "count": 5 }, { "_id": "in-progress", "count": 4 }, { "_id": "completed", "count": 3 }],
+    "tasksByPriority": [{ "_id": "high", "count": 3 }, { "_id": "medium", "count": 6 }, { "_id": "low", "count": 3 }],
+    "completedTasks": [{ "count": 3 }],
+    "pendingTasks": [{ "count": 9 }]
+  }
+}` },
+      { id: "task-one", title: "Get a single task", method: "GET", path: "/api/tasks/:taskId", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/tasks/6651b2e3d4c5b6a7f8e9d0a1", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200, resNote: "<code>data</code> is <code>null</code> if the task doesn't exist",
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Task fetched successfully",
+  "data": {
+    "_id": "6651b2e3d4c5b6a7f8e9d0a1",
+    "title": "Prepare Q3 sales report",
+    "priority": "high",
+    "status": "todo",
+    "assignedTo": "6650a1f2c3b4d5e6f7a8b9c1",
+    "createdBy": "6650a1f2c3b4d5e6f7a8b9c0",
+    "dueDate": "2026-11-15T00:00:00.000Z"
+  }
+}` },
+      { id: "task-status", title: "Update task status", method: "PATCH", path: "/api/tasks/status/:taskId", access: "Logged in",
+        extra: ["employee: own tasks only"],
+        request: `fetch("https://api.team-sync.co.in/api/tasks/status/6651b2e3d4c5b6a7f8e9d0a1", {
+  method: "PATCH",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ status: "in-progress" })   // todo | in-progress | completed
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Task status updated successfully",
+  "data": {
+    "_id": "6651b2e3d4c5b6a7f8e9d0a1",
+    "title": "Prepare Q3 sales report",
+    "status": "in-progress",
+    "assignedTo": "6650a1f2c3b4d5e6f7a8b9c1"
+  }
+}` },
+      { id: "task-assign", title: "Assign task", method: "PATCH", path: "/api/tasks/assign/:taskId", access: "admin",
+        request: `fetch("https://api.team-sync.co.in/api/tasks/assign/6651b2e3d4c5b6a7f8e9d0a1", {
+  method: "PATCH",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ assignedTo: "6650a1f2c3b4d5e6f7a8b9c2" })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Task assigned successfully",
+  "data": {
+    "_id": "6651b2e3d4c5b6a7f8e9d0a1",
+    "title": "Prepare Q3 sales report",
+    "status": "todo",
+    "assignedTo": "6650a1f2c3b4d5e6f7a8b9c2"
+  }
+}` },
+      { id: "task-delete", title: "Delete task", method: "DELETE", path: "/api/tasks/delete/:taskId", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/tasks/delete/6651b2e3d4c5b6a7f8e9d0a1", {
+  method: "DELETE",
+  credentials: "include"
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Task deleted successfully",
+  "data": null
+}` }
+    ]
+  },
+  {
+    id: "dashboard", name: "Dashboard", desc: "Summary numbers for the home screen.",
+    endpoints: [
+      { id: "dash-stats", title: "Dashboard stats", method: "GET", path: "/api/dashboard/stats", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/dashboard/stats", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Dashboard stats fetched",
+  "data": {
+    "totalEmployees": 12,
+    "totalTasks": 12,
+    "completedTask": 3,
+    "pendingTask": 9,
+    "recentTasks": [
+      { "_id": "6651b2e3d4c5b6a7f8e9d0a1", "title": "Prepare Q3 sales report", "status": "todo", "priority": "high",
+        "assignedTo": { "_id": "6650a1f2c3b4d5e6f7a8b9c1", "name": "Aarav Sharma", "email": "aarav.sharma@example.com" } }
+    ]
+  }
+}` }
+    ]
+  },
+  {
+    id: "departments", name: "Departments", desc: "Departments with a manager and a list of employees.",
+    endpoints: [
+      { id: "dept-create", title: "Create department", method: "POST", path: "/api/departments/create", access: "admin",
+        request: `fetch("https://api.team-sync.co.in/api/departments/create", {
+  method: "POST",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    name: "Engineering",                         // required, unique
+    description: "Builds the TeamSync product.",
+    manager: "6650a1f2c3b4d5e6f7a8b9c0",         // employee _id
+    employees: ["6650a1f2c3b4d5e6f7a8b9c1"]      // employee _ids
+  })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 201,
+        response: `{
+  "statusCode": 201,
+  "success": true,
+  "message": "Department created successfully",
+  "data": {
+    "_id": "6652c3f4e5d6c7b8a9f0e1b2",
+    "name": "Engineering",
+    "description": "Builds the TeamSync product.",
+    "manager": "6650a1f2c3b4d5e6f7a8b9c0",
+    "employees": ["6650a1f2c3b4d5e6f7a8b9c1"]
+  }
+}` },
+      { id: "dept-all", title: "Get all departments", method: "GET", path: "/api/departments", access: "Logged in",
+        request: `fetch("https://api.team-sync.co.in/api/departments", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Department fetched successfully",
+  "data": [
+    {
+      "_id": "6652c3f4e5d6c7b8a9f0e1b2",
+      "name": "Engineering",
+      "description": "Builds the TeamSync product.",
+      "manager": { "_id": "6650a1f2c3b4d5e6f7a8b9c0", "name": "Admin User", "email": "admin@example.com" },
+      "employees": [
+        { "_id": "6650a1f2c3b4d5e6f7a8b9c1", "name": "Aarav Sharma", "email": "aarav.sharma@example.com", "role": "employee" }
+      ]
+    }
+  ]
+}` },
+      { id: "dept-assign", title: "Add employees to department", method: "PATCH", path: "/api/departments/assign/:id", access: "admin",
+        request: `fetch("https://api.team-sync.co.in/api/departments/assign/6652c3f4e5d6c7b8a9f0e1b2", {
+  method: "PATCH",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ employees: ["6650a1f2c3b4d5e6f7a8b9c3", "6650a1f2c3b4d5e6f7a8b9c4"] })
+})
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Employee assigned to task",
+  "data": {
+    "_id": "6652c3f4e5d6c7b8a9f0e1b2",
+    "name": "Engineering",
+    "manager": "6650a1f2c3b4d5e6f7a8b9c0",
+    "employees": ["6650a1f2c3b4d5e6f7a8b9c1", "6650a1f2c3b4d5e6f7a8b9c3", "6650a1f2c3b4d5e6f7a8b9c4"]
+  }
+}` },
+      { id: "dept-analytics", title: "Department analytics", method: "GET", path: "/api/departments/analytics", access: "admin",
+        request: `fetch("https://api.team-sync.co.in/api/departments/analytics", { credentials: "include" })
+  .then(res => res.json())
+  .then(json => console.log(json));`,
+        status: 200,
+        response: `{
+  "statusCode": 200,
+  "success": true,
+  "message": "Department analytics fetched successfully",
+  "data": [
+    { "_id": "6652c3f4e5d6c7b8a9f0e1b2", "name": "Engineering", "description": "Builds the TeamSync product.",
+      "totalEmployees": 3, "manager": { "name": "Admin User", "email": "admin@example.com" } },
+    { "_id": "6652c3f4e5d6c7b8a9f0e1b3", "name": "Sales", "description": "", "totalEmployees": 0 }
+  ]
+}` }
+    ]
+  }
+];
+
+/* ---------- helpers ---------- */
+const METHODS = ["GET", "POST", "PATCH", "DELETE"];
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+function highlight(code) {
+  const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(true|false|null)\b|\b(fetch|const|new)\b|(-?\b\d+(?:\.\d+)?\b)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += `<span class="t-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += m[3] ? `<span class="t-key">${esc(m[2])}</span>${m[3]}` : `<span class="t-str">${esc(m[2])}</span>`;
+    else if (m[4]) out += `<span class="t-lit">${m[4]}</span>`;
+    else if (m[5]) out += `<span class="t-kw">${m[5]}</span>`;
+    else out += `<span class="t-num">${m[6]}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+const renderPath = p => esc(p).replace(/:([A-Za-z]+)/g, '<span class="p">:$1</span>');
+
+function accessTag(a) {
+  if (a === "Public") return `<span class="tag public">Public</span>`;
+  if (a === "admin") return `<span class="tag admin">${ICON_LOCK}Admin only</span>`;
+  return `<span class="tag auth">${ICON_LOCK}${esc(a)}</span>`;
+}
+
+const codeBlock = (code, label) =>
+  `<div class="code"><button class="copy" data-copy aria-label="Copy ${label}">${ICON_COPY}Copy</button><pre>${highlight(code)}</pre></div>`;
+
+/* ---------- render ---------- */
+const all = MODULES.flatMap(m => m.endpoints);
+const total = all.length;
+
+document.getElementById("baseUrlText").textContent = BASE_URL;
+document.getElementById("baseUrlInline").textContent = BASE_URL;
+document.getElementById("lede").textContent =
+  `${total} endpoints across ${MODULES.length} modules. Each one below has a ready-to-run fetch request and a sample response.`;
+
+// Index table
+const counts = m => METHODS.map(x => m.endpoints.filter(e => e.method === x).length);
+let idx = `<div class="index-row head"><span>Module</span><span>APIs</span><span class="h-bar">Methods</span></div>`;
+for (const m of MODULES) {
+  const c = counts(m), n = m.endpoints.length;
+  const bar = METHODS.map((x, i) => c[i] ? `<i class="${x}" style="width:${c[i] / n * 100}%" title="${c[i]} ${x}"></i>` : "").join("");
+  idx += `<a class="index-row" href="#${m.id}"><span class="name">${m.name}<small>${m.desc.replace(/<[^>]+>/g, "")}</small></span>
+          <span class="num">${n}</span><span class="bar">${bar}</span></a>`;
+}
+const tc = METHODS.map(x => all.filter(e => e.method === x).length);
+idx += `<div class="index-row total"><span>Total</span><span class="num">${total}</span><span class="bar">${
+  METHODS.map((x, i) => `<i class="${x}" style="width:${tc[i] / total * 100}%"></i>`).join("")}</span></div>`;
+idx += `<div class="legend">${METHODS.map((x, i) =>
+  `<span style="--c:var(--${x.toLowerCase()})">${x} ${tc[i]}</span>`).join("")}</div>`;
+document.getElementById("index").innerHTML = idx;
+
+// Nav + modules
+let nav = "", html = "";
+for (const m of MODULES) {
+  nav += `<div class="nav-group" data-group><div class="nav-group-title">${m.name}<span class="count">${m.endpoints.length}</span></div>`;
+  html += `<section class="module" id="${m.id}"><div class="module-head"><h2>${m.name}</h2><p>${m.endpoints.length} endpoints</p></div>
+           <p class="module-desc">${m.desc}</p>`;
+  for (const e of m.endpoints) {
+    nav += `<a class="nav-link" href="#${e.id}" data-search="${esc((e.title + " " + e.path + " " + e.method + " " + m.name).toLowerCase())}">
+              <span class="m-mini ${e.method}">${e.method}</span>${esc(e.title)}</a>`;
+    const extra = (e.extra || []).map(t => `<span class="tag">${esc(t)}</span>`).join("");
+    const params = e.params ? `<div class="block-title">${e.paramsTitle}</div><div class="table-wrap"><table>
+        <thead><tr><th>Param</th><th>Example</th><th>Notes</th></tr></thead><tbody>${
+        e.params.map(([p, ex, n]) => `<tr><td><code>${p}</code></td><td><code>${esc(ex)}</code></td><td>${n}</td></tr>`).join("")
+      }</tbody></table></div>` : "";
+    html += `<article class="endpoint" id="${e.id}">
+      <div class="ep-head">
+        <h3>${esc(e.title)} <a class="anchor" href="#${e.id}" aria-label="Link to ${esc(e.title)}">#</a></h3>
+        <div class="route"><span class="method ${e.method}">${e.method}</span><span class="path">${renderPath(e.path)}</span>
+          <button class="copy-path" data-copy-text="${esc(e.path)}" aria-label="Copy path">${ICON_COPY}</button></div>
+        <div class="tags">${accessTag(e.access)}${extra}</div>
+      </div>
+      <div class="ep-body">
+        ${params}
+        <div class="block-title">Request${e.reqNote ? ` <span class="res-note">${e.reqNote}</span>` : ""}</div>
+        ${codeBlock(e.request, "request")}
+        <div class="block-title">Response <span class="status">${e.status}</span>${e.resNote ? ` <span class="res-note">${e.resNote}</span>` : ""}</div>
+        ${codeBlock(e.response, "response")}
+      </div>
+    </article>`;
+  }
+  nav += `</div>`;
+  html += `</section>`;
+}
+document.getElementById("navGroups").innerHTML = nav;
+document.getElementById("modules").innerHTML = html;
+document.querySelectorAll("pre[data-hl]").forEach(p => p.innerHTML = highlight(p.textContent));
+
+/* ---------- copy ---------- */
+const toast = document.getElementById("toast");
+let tt;
+function notify(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("show"), 1400); }
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {} ta.remove();
+  }
+  notify(msg);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]");
+  if (b) return copy(b.nextElementSibling.textContent, "Copied to clipboard");
+  const p = e.target.closest("[data-copy-text]");
+  if (p) return copy(p.dataset.copyText, "Path copied");
+  if (e.target.closest("[data-copy-base]")) return copy(BASE_URL, "Base URL copied");
+  if (e.target.closest(".nav-link") && innerWidth <= 960) document.body.classList.remove("nav-open");
+});
+
+/* ---------- search ---------- */
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll("[data-group]").forEach(g => {
+    let shown = 0;
+    g.querySelectorAll(".nav-link").forEach(l => { const ok = !q || l.dataset.search.includes(q); l.style.display = ok ? "" : "none"; if (ok) shown++; });
+    g.style.display = shown ? "" : "none";
+    if (shown) any = true;
+  });
+  document.getElementById("navEmpty").style.display = any ? "none" : "block";
+});
+
+/* ---------- scrollspy ---------- */
+const links = new Map([...document.querySelectorAll('.nav-link[href^="#"]')].map(a => [a.getAttribute("href").slice(1), a]));
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      links.forEach(a => a.classList.remove("active"));
+      const a = links.get(en.target.id);
+      if (a) { a.classList.add("active"); if (innerWidth > 960) a.scrollIntoView({ block: "nearest" }); }
+    }
+  });
+}, { rootMargin: "-70px 0px -70% 0px" });
+document.querySelectorAll(".endpoint, #intro, #basics").forEach(el => spy.observe(el));
+
+/* ---------- theme + mobile nav ---------- */
+const root = document.documentElement;
+try { const t = localStorage.getItem("teamsync-theme"); if (t) root.dataset.theme = t; } catch {}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("teamsync-theme", root.dataset.theme); } catch {}
+});
+document.getElementById("menuBtn").addEventListener("click", () => document.body.classList.toggle("nav-open"));
+</script>
+</body>
+</html>
