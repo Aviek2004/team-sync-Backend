@@ -1,5 +1,6 @@
 const Department = require("../models/department.model");
 const ApiError = require("../utils/ApiError");
+const mongoose = require("mongoose");
 
 const createDepartmentService = async (data) => {
   let { description, manager, name, employees } = data;
