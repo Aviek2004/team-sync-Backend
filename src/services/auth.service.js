@@ -1,4 +1,4 @@
-const Employee = require("../models/employee.model");
+const Employee = require("../models/employee.Model");
 const ApiError = require("../utils/ApiError");
 let { generateAccessToken, generateRefreshToken } = require("../utils/token");
 let jwt = require("jsonwebtoken");
