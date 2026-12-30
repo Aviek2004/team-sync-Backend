@@ -61,6 +61,14 @@ const employeeSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    // responses must never contain the password hash or the refresh token
+    toJSON: {
+      transform: (doc, ret) => {
+        delete ret.password;
+        delete ret.refreshToken;
+        return ret;
+      },
+    },
   }
 );
 

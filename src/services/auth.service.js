@@ -4,15 +4,21 @@ let { generateAccessToken, generateRefreshToken } = require("../utils/token");
 let jwt = require("jsonwebtoken");
 
 const registerService = async (data) => {
-  const existingEmployee = await Employee.findOne({
-    email: data.email,
-  });
+  // public endpoint: never take role, status or anything else from the request
+  const { name, email, password } = data;
+
+  const existingEmployee = await Employee.findOne({ email });
 
   if (existingEmployee) {
     throw new ApiError(409, "Employee already exists");
   }
 
-  const employee = await Employee.create(data);
+  const employee = await Employee.create({
+    name,
+    email,
+    password,
+    role: "employee",
+  });
 
   const accessToken = generateAccessToken(employee._id);
 
