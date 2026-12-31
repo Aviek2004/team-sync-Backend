@@ -6,6 +6,8 @@ const path = require("path");
 const authRoutes = require("./routes/authRoutes");
 const employeeRoutes = require("./routes/employee.routes");
 const departmentRoutes = require("./routes/departments.routes");
+const taskRoutes = require("./routes/tasks.routes");
+const dashboardRoutes = require("./routes/dashboard.routes");
 const chatRoutes = require("./routes/chat.routes");
 const attendanceRoutes = require("./routes/attendance.routes");
 const documentRoutes = require("./routes/document.routes");
@@ -17,7 +19,6 @@ const app = express();
 app.use(cors({
   origin: [
     "http://localhost:5173",
-    "http://localhost:5174"
   ],
   credentials: true
 }));
@@ -34,6 +35,8 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/employee", employeeRoutes);
 app.use("/api/departments", departmentRoutes);
+app.use("/api/tasks", taskRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/chats", chatRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/documents", documentRoutes);

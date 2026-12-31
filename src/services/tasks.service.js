@@ -35,15 +35,14 @@ let getAllTasksService = async (query, employee) => {
     filter.status = status;
   }
 
-  if (employee.role === "employee") {
-    filter.assignedTo = employee._id;
-  }
-
   if (priority) {
     filter.priority = priority;
   }
 
-  if (assignedTo) {
+  // Employees only ever see their own tasks, whatever the query asks for
+  if (employee.role === "employee") {
+    filter.assignedTo = employee._id;
+  } else if (assignedTo) {
     filter.assignedTo = assignedTo;
   }
 
@@ -67,8 +66,16 @@ let getAllTasksService = async (query, employee) => {
   };
 };
 
-let singleTaskService = async (taskId) => {
+let singleTaskService = async (taskId, employee) => {
   let task = await Task.findById(taskId);
+
+  if (!task) throw new ApiError(404, "Task not found");
+
+  if (
+    employee.role === "employee" &&
+    task.assignedTo.toString() !== employee._id.toString()
+  )
+    throw new ApiError(403, "you can only view your assigned tasks");
 
   return task;
 };

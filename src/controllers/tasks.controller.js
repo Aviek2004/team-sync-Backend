@@ -26,7 +26,7 @@ let getAllTasksController = asyncHandler(async (req, res) => {
 });
 
 let singleTaskController = asyncHandler(async (req, res) => {
-  let task = await singleTaskService(req.params.taskId);
+  let task = await singleTaskService(req.params.taskId, req.employee);
 
   res.status(200).json(new ApiResponse(200, "Task fetched successfully", task));
 });
