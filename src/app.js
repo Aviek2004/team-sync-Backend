@@ -16,15 +16,17 @@ const errorMiddleware = require("./middlewares/error.middleware");
 
 const app = express();
 
+app.use(cookieParser());
+app.use(express.json());
+
 app.use(cors({
   origin: [
     "http://localhost:5173",
+    "https://team-sync.co.in",
   ],
   credentials: true
 }));
 
-app.use(cookieParser());
-app.use(express.json());
 
 app.get("/", (req, res) => {
   res.send("backend running successfully");
